@@ -234,3 +234,63 @@ Content-Type: application/json
 
 ### 35. Kiểm tra sản phẩm sau khôi phục
 GET {{baseUrl}}/api/products/1
+
+
+### BTVN 2 - GET danh sách danh mục
+
+### 36. Lấy toàn bộ danh mục
+GET {{baseUrl}}/api/categories
+
+
+### 37. Thêm sách thuộc danh mục đã tồn tại
+# @name existingCategoryBook
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+    "name": "Sách kiểm thử danh mục",
+    "price": 99000,
+    "category": "Văn học",
+    "stock": 1
+}
+
+
+### 38. Kiểm tra danh mục không bị trùng
+GET {{baseUrl}}/api/categories
+
+
+### 39. Thêm sách thuộc danh mục mới
+# @name newCategoryBook
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+    "name": "Sách kiểm thử danh mục mới",
+    "price": 99000,
+    "category": "Danh mục kiểm thử Lab 5",
+    "stock": 1
+}
+
+
+### 40. Kiểm tra danh mục mới xuất hiện
+GET {{baseUrl}}/api/categories
+
+
+### 41. Xóa sách thuộc danh mục mới
+DELETE {{baseUrl}}/api/products/{{newCategoryBook.response.body.$.id}}
+
+
+### 42. Kiểm tra danh mục mới đã biến mất
+GET {{baseUrl}}/api/categories
+
+
+### 43. Xóa sách kiểm thử còn lại
+DELETE {{baseUrl}}/api/products/{{existingCategoryBook.response.body.$.id}}
+
+
+### 44. Kiểm tra danh mục sau khôi phục
+GET {{baseUrl}}/api/categories
+
+
+### 45. Kiểm tra toàn bộ sản phẩm
+GET {{baseUrl}}/api/products

@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 
 import productRoutes from "./routes/product.routes.js";
+import categoryRoutes from "./routes/category.routes.js";
 
 const app = express();
 
@@ -19,6 +20,9 @@ app.get("/api/health", (req, res) => {
 
 // Đăng ký nhóm API sản phẩm
 app.use("/api/products", productRoutes);
+
+// Đăng ký nhóm API danh mục
+app.use("/api/categories", categoryRoutes);
 
 // Xử lý đường dẫn không tồn tại
 app.use((req, res) => {
