@@ -142,3 +142,47 @@ export function remove(req, res) {
 
   res.status(204).end();
 }
+
+// 6. PATCH /api/products/:id/stock
+// Cập nhật số lượng tồn kho
+export function updateStock(req, res) {
+  const id = Number(req.params.id);
+
+  const product = products.find((p) => p.id === id);
+
+  // Kiểm tra sản phẩm có tồn tại
+  if (!product) {
+    return res.status(404).json({
+      message: "Không tìm thấy sản phẩm",
+    });
+  }
+
+  const body = req.body;
+
+  // Chỉ chấp nhận thuộc tính stock
+  if (
+    !body ||
+    typeof body !== "object" ||
+    Array.isArray(body) ||
+    Object.keys(body).length !== 1 ||
+    !Object.hasOwn(body, "stock")
+  ) {
+    return res.status(400).json({
+      message: "Chỉ được gửi thuộc tính stock",
+    });
+  }
+
+  const { stock } = body;
+
+  // Kiểm tra số lượng tồn kho
+  if (!Number.isSafeInteger(stock) || stock < 0) {
+    return res.status(400).json({
+      message: "stock phải là số nguyên không âm",
+    });
+  }
+
+  // Cập nhật tồn kho
+  product.stock = stock;
+
+  res.json(product);
+}

@@ -1,6 +1,8 @@
+
 import { Router } from "express";
 
-import * as productController from "../controllers/product.controller.js";
+import * as productController
+  from "../controllers/product.controller.js";
 
 const router = Router();
 
@@ -15,6 +17,9 @@ router.post("/", productController.create);
 
 // Cập nhật sản phẩm
 router.put("/:id", productController.update);
+
+// Cập nhật tồn kho
+router.patch("/:id/stock", productController.updateStock);
 
 // Xóa sản phẩm
 router.delete("/:id", productController.remove);

@@ -128,3 +128,109 @@ GET {{baseUrl}}/api/xyz
 
 ### 21. Kiểm tra lại toàn bộ sản phẩm
 GET {{baseUrl}}/api/products
+
+
+### BTVN 1 - PATCH cập nhật tồn kho
+### 22. Kiểm tra tồn kho ban đầu
+GET {{baseUrl}}/api/products/1
+
+
+### 23. Cập nhật tồn kho thành công
+PATCH {{baseUrl}}/api/products/1/stock
+Content-Type: application/json
+
+{
+    "stock": 20
+}
+
+
+### 24. Kiểm tra tồn kho sau cập nhật
+GET {{baseUrl}}/api/products/1
+
+
+### 25. Cập nhật tồn kho về 0
+PATCH {{baseUrl}}/api/products/1/stock
+Content-Type: application/json
+
+{
+    "stock": 0
+}
+
+
+### 26. Kiểm tra tồn kho âm
+PATCH {{baseUrl}}/api/products/1/stock
+Content-Type: application/json
+
+{
+    "stock": -5
+}
+
+
+### 27. Kiểm tra tồn kho là số thập phân
+PATCH {{baseUrl}}/api/products/1/stock
+Content-Type: application/json
+
+{
+    "stock": 2.5
+}
+
+
+### 28. Kiểm tra tồn kho là chuỗi
+PATCH {{baseUrl}}/api/products/1/stock
+Content-Type: application/json
+
+{
+    "stock": "10"
+}
+
+
+### 29. Kiểm tra thiếu thuộc tính stock
+PATCH {{baseUrl}}/api/products/1/stock
+Content-Type: application/json
+
+{}
+
+
+### 30. Kiểm tra stock bằng null
+PATCH {{baseUrl}}/api/products/1/stock
+Content-Type: application/json
+
+{
+    "stock": null
+}
+
+
+### 31. Kiểm tra thuộc tính không được phép
+PATCH {{baseUrl}}/api/products/1/stock
+Content-Type: application/json
+
+{
+    "stock": 10,
+    "price": 1000
+}
+
+
+### 32. Cập nhật sản phẩm không tồn tại
+PATCH {{baseUrl}}/api/products/999/stock
+Content-Type: application/json
+
+{
+    "stock": 10
+}
+
+
+### 33. Kiểm tra dữ liệu sau các request lỗi
+GET {{baseUrl}}/api/products/1
+
+
+### 34. Khôi phục tồn kho ban đầu
+PATCH {{baseUrl}}/api/products/1/stock
+Content-Type: application/json
+
+{
+    "stock": 12
+}
+
+
+### 35. Kiểm tra sản phẩm sau khôi phục
+GET {{baseUrl}}/api/products/1
