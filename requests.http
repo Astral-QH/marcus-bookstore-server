@@ -1,0 +1,130 @@
+
+@baseUrl = http://localhost:4000
+
+### 01. Kiểm tra trạng thái Server
+GET {{baseUrl}}/api/health
+
+
+### 02. Lấy toàn bộ sản phẩm
+GET {{baseUrl}}/api/products
+
+
+### 03. Tìm kiếm tiếng Việt có dấu
+GET {{baseUrl}}/api/products?keyword=Đắc Nhân Tâm
+
+
+### 04. Tìm kiếm tiếng Việt không dấu
+GET {{baseUrl}}/api/products?keyword=dac%20nhan%20tam
+
+
+### 05. Lọc sản phẩm theo danh mục
+GET {{baseUrl}}/api/products?category=V%C4%83n%20h%E1%BB%8Dc
+
+
+### 06. Kết hợp tìm kiếm và danh mục
+GET {{baseUrl}}/api/products?keyword=nha%20gia%20kim&category=V%C4%83n%20h%E1%BB%8Dc
+
+
+### 07. Lấy chi tiết sản phẩm
+GET {{baseUrl}}/api/products/1
+
+
+### 08. Lấy sản phẩm không tồn tại
+GET {{baseUrl}}/api/products/999
+
+
+### 09. Thêm sản phẩm mới
+# @name createBook
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+    "name": "Sách kiểm thử Lab 5",
+    "price": 99000,
+    "category": "Công nghệ thông tin",
+    "stock": 10,
+    "image": "",
+    "description": "Sản phẩm dùng để kiểm thử REST API."
+}
+
+
+### 10. Lấy sản phẩm vừa thêm
+GET {{baseUrl}}/api/products/{{createBook.response.body.$.id}}
+
+
+### 11. Thêm sản phẩm thiếu thông tin
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+    "name": "",
+    "price": 99000
+}
+
+
+### 12. Thêm sản phẩm có giá âm
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+    "name": "Sách kiểm thử",
+    "price": -5000,
+    "category": "Văn học",
+    "stock": 10
+}
+
+
+### 13. Thêm sản phẩm có tồn kho âm
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+    "name": "Sách kiểm thử",
+    "price": 99000,
+    "category": "Văn học",
+    "stock": -5
+}
+
+
+### 14. Cập nhật sản phẩm
+PUT {{baseUrl}}/api/products/{{createBook.response.body.$.id}}
+Content-Type: application/json
+
+{
+    "price": 89000,
+    "stock": 5
+}
+
+
+### 15. Kiểm tra sản phẩm sau cập nhật
+GET {{baseUrl}}/api/products/{{createBook.response.body.$.id}}
+
+
+### 16. Cập nhật sản phẩm không tồn tại
+PUT {{baseUrl}}/api/products/999
+Content-Type: application/json
+
+{
+    "price": 79000,
+    "stock": 8
+}
+
+
+### 17. Xóa sản phẩm kiểm thử
+DELETE {{baseUrl}}/api/products/{{createBook.response.body.$.id}}
+
+
+### 18. Kiểm tra sản phẩm sau khi xóa
+GET {{baseUrl}}/api/products/{{createBook.response.body.$.id}}
+
+
+### 19. Xóa sản phẩm không tồn tại
+DELETE {{baseUrl}}/api/products/999
+
+
+### 20. Kiểm tra đường dẫn không tồn tại
+GET {{baseUrl}}/api/xyz
+
+
+### 21. Kiểm tra lại toàn bộ sản phẩm
+GET {{baseUrl}}/api/products
