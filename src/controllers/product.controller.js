@@ -110,15 +110,87 @@ export function update(req, res) {
 
   const index = products.findIndex((p) => p.id === id);
 
+  // Kiểm tra sản phẩm có tồn tại
   if (index === -1) {
     return res.status(404).json({
       message: "Không tìm thấy sản phẩm",
     });
   }
 
-  products[index] = {
+  const body = req.body;
+
+  // Kiểm tra dữ liệu gửi lên
+  if (
+    !body ||
+    typeof body !== "object" ||
+    Array.isArray(body) ||
+    Object.keys(body).length === 0
+  ) {
+    return res.status(400).json({
+      message: "Dữ liệu cập nhật không hợp lệ",
+    });
+  }
+
+  // Các thuộc tính được phép cập nhật
+  const allowedFields = [
+    "name",
+    "price",
+    "category",
+    "stock",
+    "image",
+    "description",
+  ];
+
+  const invalidField = Object.keys(body).find(
+    (field) => !allowedFields.includes(field),
+  );
+
+  if (invalidField !== undefined) {
+    return res.status(400).json({
+      message: "Có thuộc tính không được phép cập nhật",
+    });
+  }
+
+  // Kết hợp dữ liệu cũ và dữ liệu mới
+  const updatedProduct = {
     ...products[index],
-    ...req.body,
+    ...body,
+  };
+
+  const { name, price, category, stock, image, description } =
+    updatedProduct;
+
+  // Kiểm tra tên, giá và danh mục
+  if (
+    typeof name !== "string" ||
+    !name.trim() ||
+    !Number.isSafeInteger(price) ||
+    price < 0 ||
+    typeof category !== "string" ||
+    !category.trim()
+  ) {
+    return res.status(400).json({
+      message: "Thiếu name, category hoặc price không hợp lệ",
+    });
+  }
+
+  // Kiểm tra tồn kho, hình ảnh và mô tả
+  if (
+    !Number.isSafeInteger(stock) ||
+    stock < 0 ||
+    typeof image !== "string" ||
+    typeof description !== "string"
+  ) {
+    return res.status(400).json({
+      message: "Thông tin sản phẩm không hợp lệ",
+    });
+  }
+
+  // Chỉ cập nhật khi toàn bộ dữ liệu hợp lệ
+  products[index] = {
+    ...updatedProduct,
+    name: name.trim(),
+    category: category.trim(),
     id: products[index].id,
   };
 

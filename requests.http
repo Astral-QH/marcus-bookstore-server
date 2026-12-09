@@ -294,3 +294,170 @@ GET {{baseUrl}}/api/categories
 
 ### 45. Kiểm tra toàn bộ sản phẩm
 GET {{baseUrl}}/api/products
+
+
+### BTVN 3 - Validation cho API PUT
+
+### 46. Kiểm tra dữ liệu ban đầu
+GET {{baseUrl}}/api/products/1
+
+
+### 47. Cập nhật dữ liệu hợp lệ
+PUT {{baseUrl}}/api/products/1
+Content-Type: application/json
+
+{
+    "price": 89000,
+    "stock": 10
+}
+
+
+### 48. Kiểm tra giá âm
+PUT {{baseUrl}}/api/products/1
+Content-Type: application/json
+
+{
+    "price": -1
+}
+
+
+### 49. Kiểm tra tồn kho âm
+PUT {{baseUrl}}/api/products/1
+Content-Type: application/json
+
+{
+    "stock": -5
+}
+
+
+### 50. Kiểm tra tên sách rỗng
+PUT {{baseUrl}}/api/products/1
+Content-Type: application/json
+
+{
+    "name": ""
+}
+
+
+### 51. Kiểm tra danh mục rỗng
+PUT {{baseUrl}}/api/products/1
+Content-Type: application/json
+
+{
+    "category": ""
+}
+
+
+### 52. Kiểm tra giá không đúng kiểu dữ liệu
+PUT {{baseUrl}}/api/products/1
+Content-Type: application/json
+
+{
+    "price": "89000"
+}
+
+
+### 53. Kiểm tra tồn kho là số thập phân
+PUT {{baseUrl}}/api/products/1
+Content-Type: application/json
+
+{
+    "stock": 2.5
+}
+
+
+### 54. Kiểm tra dữ liệu hình ảnh
+PUT {{baseUrl}}/api/products/1
+Content-Type: application/json
+
+{
+    "image": 123
+}
+
+
+### 55. Kiểm tra dữ liệu mô tả
+PUT {{baseUrl}}/api/products/1
+Content-Type: application/json
+
+{
+    "description": null
+}
+
+
+### 56. Kiểm tra thay đổi ID
+PUT {{baseUrl}}/api/products/1
+Content-Type: application/json
+
+{
+    "id": 999
+}
+
+
+### 57. Kiểm tra thuộc tính không được phép
+PUT {{baseUrl}}/api/products/1
+Content-Type: application/json
+
+{
+    "author": "Tác giả kiểm thử"
+}
+
+
+### 58. Kiểm tra Request Body rỗng
+PUT {{baseUrl}}/api/products/1
+Content-Type: application/json
+
+{}
+
+
+### 59. Kiểm tra dữ liệu dạng mảng
+PUT {{baseUrl}}/api/products/1
+Content-Type: application/json
+
+[]
+
+
+### 60. Kiểm tra cập nhật không hợp lệ đồng thời
+PUT {{baseUrl}}/api/products/1
+Content-Type: application/json
+
+{
+    "price": 1000,
+    "stock": -5
+}
+
+
+### 61. Cập nhật sản phẩm không tồn tại
+PUT {{baseUrl}}/api/products/999
+Content-Type: application/json
+
+{
+    "price": 89000
+}
+
+
+### 62. Kiểm tra dữ liệu sau các Request lỗi
+GET {{baseUrl}}/api/products/1
+
+
+### 63. Kiểm tra giá và tồn kho bằng 0
+PUT {{baseUrl}}/api/products/1
+Content-Type: application/json
+
+{
+    "price": 0,
+    "stock": 0
+}
+
+
+### 64. Khôi phục dữ liệu ban đầu
+PUT {{baseUrl}}/api/products/1
+Content-Type: application/json
+
+{
+    "price": 86000,
+    "stock": 12
+}
+
+
+### 65. Kiểm tra sau khi khôi phục
+GET {{baseUrl}}/api/products/1
