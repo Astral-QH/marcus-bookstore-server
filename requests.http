@@ -1,423 +1,114 @@
 
 @baseUrl = http://localhost:4000
 
-### 01. Kiểm tra trạng thái Server
+### LAB 6 - BUOC 3
+
+### 01. Kiểm tra Health API
 GET {{baseUrl}}/api/health
 
 
-### 02. Lấy toàn bộ sản phẩm
+### 02. Lấy danh sách danh mục
+GET {{baseUrl}}/api/categories
+
+
+### 03. Phân trang mặc định
 GET {{baseUrl}}/api/products
 
 
-### 03. Tìm kiếm tiếng Việt có dấu
-GET {{baseUrl}}/api/products?keyword=Đắc Nhân Tâm
+### 04. Lấy 4 sách có giá thấp nhất
+GET {{baseUrl}}/api/products?page=1&limit=4&sort=price_asc
 
 
-### 04. Tìm kiếm tiếng Việt không dấu
+### 05. Kiểm tra trang cuối
+GET {{baseUrl}}/api/products?page=7&limit=12
+
+
+### 06. Tìm kiếm tiếng Việt không dấu
 GET {{baseUrl}}/api/products?keyword=dac%20nhan%20tam
 
 
-### 05. Lọc sản phẩm theo danh mục
-GET {{baseUrl}}/api/products?category=V%C4%83n%20h%E1%BB%8Dc
+### 07. Lọc sách Văn học
+GET {{baseUrl}}/api/products?categoryId=2
 
 
-### 06. Kết hợp tìm kiếm và danh mục
-GET {{baseUrl}}/api/products?keyword=nha%20gia%20kim&category=V%C4%83n%20h%E1%BB%8Dc
+### 08. Kết hợp tìm kiếm và danh mục
+GET {{baseUrl}}/api/products?keyword=nha%20gia%20kim&categoryId=2
 
 
-### 07. Lấy chi tiết sản phẩm
+### 09. Tìm kiếm không có kết quả
+GET {{baseUrl}}/api/products?keyword=xyznotfound123
+
+
+### 10. Kiểm tra sort và page không hợp lệ
+GET {{baseUrl}}/api/products?sort=abc&page=0
+
+
+### 11. Kiểm tra giới hạn phân trang
+GET {{baseUrl}}/api/products?limit=51
+
+
+### 12. Kiểm tra ID không hợp lệ
+GET {{baseUrl}}/api/products/abc
+
+
+### 13. Lấy sản phẩm không tồn tại
+GET {{baseUrl}}/api/products/2147483647
+
+
+### 14. Lấy chi tiết sản phẩm
 GET {{baseUrl}}/api/products/1
 
-
-### 08. Lấy sản phẩm không tồn tại
-GET {{baseUrl}}/api/products/999
-
-
-### 09. Thêm sản phẩm mới
-# @name createBook
+### 15. Thêm sản phẩm không hợp lệ
 POST {{baseUrl}}/api/products
 Content-Type: application/json
 
 {
-    "name": "Sách kiểm thử Lab 5",
-    "price": 99000,
-    "category": "Công nghệ thông tin",
-    "stock": 10,
-    "image": "",
-    "description": "Sản phẩm dùng để kiểm thử REST API."
-}
-
-
-### 10. Lấy sản phẩm vừa thêm
-GET {{baseUrl}}/api/products/{{createBook.response.body.$.id}}
-
-
-### 11. Thêm sản phẩm thiếu thông tin
-POST {{baseUrl}}/api/products
-Content-Type: application/json
-
-{
-    "name": "",
-    "price": 99000
-}
-
-
-### 12. Thêm sản phẩm có giá âm
-POST {{baseUrl}}/api/products
-Content-Type: application/json
-
-{
-    "name": "Sách kiểm thử",
-    "price": -5000,
-    "category": "Văn học",
-    "stock": 10
-}
-
-
-### 13. Thêm sản phẩm có tồn kho âm
-POST {{baseUrl}}/api/products
-Content-Type: application/json
-
-{
-    "name": "Sách kiểm thử",
-    "price": 99000,
-    "category": "Văn học",
-    "stock": -5
-}
-
-
-### 14. Cập nhật sản phẩm
-PUT {{baseUrl}}/api/products/{{createBook.response.body.$.id}}
-Content-Type: application/json
-
-{
-    "price": 89000,
-    "stock": 5
-}
-
-
-### 15. Kiểm tra sản phẩm sau cập nhật
-GET {{baseUrl}}/api/products/{{createBook.response.body.$.id}}
-
-
-### 16. Cập nhật sản phẩm không tồn tại
-PUT {{baseUrl}}/api/products/999
-Content-Type: application/json
-
-{
-    "price": 79000,
-    "stock": 8
-}
-
-
-### 17. Xóa sản phẩm kiểm thử
-DELETE {{baseUrl}}/api/products/{{createBook.response.body.$.id}}
-
-
-### 18. Kiểm tra sản phẩm sau khi xóa
-GET {{baseUrl}}/api/products/{{createBook.response.body.$.id}}
-
-
-### 19. Xóa sản phẩm không tồn tại
-DELETE {{baseUrl}}/api/products/999
-
-
-### 20. Kiểm tra đường dẫn không tồn tại
-GET {{baseUrl}}/api/xyz
-
-
-### 21. Kiểm tra lại toàn bộ sản phẩm
-GET {{baseUrl}}/api/products
-
-
-### BTVN 1 - PATCH cập nhật tồn kho
-### 22. Kiểm tra tồn kho ban đầu
-GET {{baseUrl}}/api/products/1
-
-
-### 23. Cập nhật tồn kho thành công
-PATCH {{baseUrl}}/api/products/1/stock
-Content-Type: application/json
-
-{
-    "stock": 20
-}
-
-
-### 24. Kiểm tra tồn kho sau cập nhật
-GET {{baseUrl}}/api/products/1
-
-
-### 25. Cập nhật tồn kho về 0
-PATCH {{baseUrl}}/api/products/1/stock
-Content-Type: application/json
-
-{
-    "stock": 0
-}
-
-
-### 26. Kiểm tra tồn kho âm
-PATCH {{baseUrl}}/api/products/1/stock
-Content-Type: application/json
-
-{
-    "stock": -5
-}
-
-
-### 27. Kiểm tra tồn kho là số thập phân
-PATCH {{baseUrl}}/api/products/1/stock
-Content-Type: application/json
-
-{
-    "stock": 2.5
-}
-
-
-### 28. Kiểm tra tồn kho là chuỗi
-PATCH {{baseUrl}}/api/products/1/stock
-Content-Type: application/json
-
-{
-    "stock": "10"
-}
-
-
-### 29. Kiểm tra thiếu thuộc tính stock
-PATCH {{baseUrl}}/api/products/1/stock
-Content-Type: application/json
-
-{}
-
-
-### 30. Kiểm tra stock bằng null
-PATCH {{baseUrl}}/api/products/1/stock
-Content-Type: application/json
-
-{
-    "stock": null
-}
-
-
-### 31. Kiểm tra thuộc tính không được phép
-PATCH {{baseUrl}}/api/products/1/stock
-Content-Type: application/json
-
-{
-    "stock": 10,
-    "price": 1000
-}
-
-
-### 32. Cập nhật sản phẩm không tồn tại
-PATCH {{baseUrl}}/api/products/999/stock
-Content-Type: application/json
-
-{
-    "stock": 10
-}
-
-
-### 33. Kiểm tra dữ liệu sau các request lỗi
-GET {{baseUrl}}/api/products/1
-
-
-### 34. Khôi phục tồn kho ban đầu
-PATCH {{baseUrl}}/api/products/1/stock
-Content-Type: application/json
-
-{
-    "stock": 12
-}
-
-
-### 35. Kiểm tra sản phẩm sau khôi phục
-GET {{baseUrl}}/api/products/1
-
-
-### BTVN 2 - GET danh sách danh mục
-
-### 36. Lấy toàn bộ danh mục
-GET {{baseUrl}}/api/categories
-
-
-### 37. Thêm sách thuộc danh mục đã tồn tại
-# @name existingCategoryBook
-POST {{baseUrl}}/api/products
-Content-Type: application/json
-
-{
-    "name": "Sách kiểm thử danh mục",
-    "price": 99000,
-    "category": "Văn học",
-    "stock": 1
-}
-
-
-### 38. Kiểm tra danh mục không bị trùng
-GET {{baseUrl}}/api/categories
-
-
-### 39. Thêm sách thuộc danh mục mới
-# @name newCategoryBook
-POST {{baseUrl}}/api/products
-Content-Type: application/json
-
-{
-    "name": "Sách kiểm thử danh mục mới",
-    "price": 99000,
-    "category": "Danh mục kiểm thử Lab 5",
-    "stock": 1
-}
-
-
-### 40. Kiểm tra danh mục mới xuất hiện
-GET {{baseUrl}}/api/categories
-
-
-### 41. Xóa sách thuộc danh mục mới
-DELETE {{baseUrl}}/api/products/{{newCategoryBook.response.body.$.id}}
-
-
-### 42. Kiểm tra danh mục mới đã biến mất
-GET {{baseUrl}}/api/categories
-
-
-### 43. Xóa sách kiểm thử còn lại
-DELETE {{baseUrl}}/api/products/{{existingCategoryBook.response.body.$.id}}
-
-
-### 44. Kiểm tra danh mục sau khôi phục
-GET {{baseUrl}}/api/categories
-
-
-### 45. Kiểm tra toàn bộ sản phẩm
-GET {{baseUrl}}/api/products
-
-
-### BTVN 3 - Validation cho API PUT
-
-### 46. Kiểm tra dữ liệu ban đầu
-GET {{baseUrl}}/api/products/1
-
-
-### 47. Cập nhật dữ liệu hợp lệ
-PUT {{baseUrl}}/api/products/1
-Content-Type: application/json
-
-{
-    "price": 89000,
-    "stock": 10
-}
-
-
-### 48. Kiểm tra giá âm
-PUT {{baseUrl}}/api/products/1
-Content-Type: application/json
-
-{
+    "name": "A",
     "price": -1
 }
 
 
-### 49. Kiểm tra tồn kho âm
-PUT {{baseUrl}}/api/products/1
+### 16. Thêm sản phẩm có categoryId không tồn tại
+POST {{baseUrl}}/api/products
 Content-Type: application/json
 
 {
-    "stock": -5
+    "name": "Sách kiểm thử khóa ngoại",
+    "price": 99000,
+    "stock": 10,
+    "categoryId": 2147483647
 }
 
 
-### 50. Kiểm tra tên sách rỗng
-PUT {{baseUrl}}/api/products/1
+### 17. Thêm sản phẩm hợp lệ
+# @name createBookLab6
+POST {{baseUrl}}/api/products
 Content-Type: application/json
 
 {
-    "name": ""
+    "name": "Sách kiểm thử REST API Lab 6",
+    "price": 99000,
+    "stock": 10,
+    "categoryId": 8,
+    "image": "",
+    "description": "Sản phẩm dùng để kiểm thử MariaDB."
 }
 
 
-### 51. Kiểm tra danh mục rỗng
-PUT {{baseUrl}}/api/products/1
+### 18. Lấy sản phẩm vừa thêm
+GET {{baseUrl}}/api/products/{{createBookLab6.response.body.$.id}}
+
+### 19. Cập nhật giá sản phẩm
+PUT {{baseUrl}}/api/products/{{createBookLab6.response.body.$.id}}
 Content-Type: application/json
 
 {
-    "category": ""
+    "price": 89000
 }
 
 
-### 52. Kiểm tra giá không đúng kiểu dữ liệu
-PUT {{baseUrl}}/api/products/1
-Content-Type: application/json
-
-{
-    "price": "89000"
-}
-
-
-### 53. Kiểm tra tồn kho là số thập phân
-PUT {{baseUrl}}/api/products/1
-Content-Type: application/json
-
-{
-    "stock": 2.5
-}
-
-
-### 54. Kiểm tra dữ liệu hình ảnh
-PUT {{baseUrl}}/api/products/1
-Content-Type: application/json
-
-{
-    "image": 123
-}
-
-
-### 55. Kiểm tra dữ liệu mô tả
-PUT {{baseUrl}}/api/products/1
-Content-Type: application/json
-
-{
-    "description": null
-}
-
-
-### 56. Kiểm tra thay đổi ID
-PUT {{baseUrl}}/api/products/1
-Content-Type: application/json
-
-{
-    "id": 999
-}
-
-
-### 57. Kiểm tra thuộc tính không được phép
-PUT {{baseUrl}}/api/products/1
-Content-Type: application/json
-
-{
-    "author": "Tác giả kiểm thử"
-}
-
-
-### 58. Kiểm tra Request Body rỗng
-PUT {{baseUrl}}/api/products/1
-Content-Type: application/json
-
-{}
-
-
-### 59. Kiểm tra dữ liệu dạng mảng
-PUT {{baseUrl}}/api/products/1
-Content-Type: application/json
-
-[]
-
-
-### 60. Kiểm tra cập nhật không hợp lệ đồng thời
-PUT {{baseUrl}}/api/products/1
+### 20. Cập nhật dữ liệu không hợp lệ
+PUT {{baseUrl}}/api/products/{{createBookLab6.response.body.$.id}}
 Content-Type: application/json
 
 {
@@ -426,38 +117,63 @@ Content-Type: application/json
 }
 
 
-### 61. Cập nhật sản phẩm không tồn tại
-PUT {{baseUrl}}/api/products/999
+### 21. Kiểm tra thay đổi ID
+PUT {{baseUrl}}/api/products/{{createBookLab6.response.body.$.id}}
 Content-Type: application/json
 
 {
-    "price": 89000
+    "id": 999
 }
 
-
-### 62. Kiểm tra dữ liệu sau các Request lỗi
-GET {{baseUrl}}/api/products/1
-
-
-### 63. Kiểm tra giá và tồn kho bằng 0
-PUT {{baseUrl}}/api/products/1
+### 22. Cập nhật tồn kho hợp lệ
+PATCH {{baseUrl}}/api/products/{{createBookLab6.response.body.$.id}}/stock
 Content-Type: application/json
 
 {
-    "price": 0,
     "stock": 0
 }
 
 
-### 64. Khôi phục dữ liệu ban đầu
-PUT {{baseUrl}}/api/products/1
+### 23. Cập nhật tồn kho âm
+PATCH {{baseUrl}}/api/products/{{createBookLab6.response.body.$.id}}/stock
 Content-Type: application/json
 
 {
-    "price": 86000,
-    "stock": 12
+    "stock": -5
 }
 
 
-### 65. Kiểm tra sau khi khôi phục
-GET {{baseUrl}}/api/products/1
+### 24. Cập nhật tồn kho kèm thuộc tính thừa
+PATCH {{baseUrl}}/api/products/{{createBookLab6.response.body.$.id}}/stock
+Content-Type: application/json
+
+{
+    "stock": 10,
+    "price": 1000
+}
+
+
+### 25. Kiểm tra dữ liệu sau cập nhật
+GET {{baseUrl}}/api/products/{{createBookLab6.response.body.$.id}}
+
+### 26. Xóa sản phẩm kiểm thử
+DELETE {{baseUrl}}/api/products/{{createBookLab6.response.body.$.id}}
+
+
+### 27. Kiểm tra sản phẩm đã bị xóa
+GET {{baseUrl}}/api/products/{{createBookLab6.response.body.$.id}}
+
+
+### 28. Kiểm tra API không tồn tại
+GET {{baseUrl}}/api/xyz
+
+
+### 29. Kiểm tra lại tổng số sản phẩm
+GET {{baseUrl}}/api/products
+
+
+### 30. Kiểm tra JSON sai cú pháp
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{"name": "Sách kiểm thử",}

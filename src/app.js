@@ -1,8 +1,15 @@
 import express from "express";
 import cors from "cors";
+import { z } from "zod";
 
 import productRoutes from "./routes/product.routes.js";
+
 import categoryRoutes from "./routes/category.routes.js";
+
+import { notFound, errorHandler } from "./middlewares/errorHandler.js";
+
+// Cấu hình thông báo lỗi Zod bằng tiếng Việt
+z.config(z.locales.vi());
 
 const app = express();
 
@@ -10,7 +17,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Kiểm tra trạng thái Server
+// Kiểm tra trạng thái máy chủ
 app.get("/api/health", (req, res) => {
   res.json({
     status: "ok",
@@ -18,17 +25,16 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-// Đăng ký nhóm API sản phẩm
+// Đăng ký API sản phẩm
 app.use("/api/products", productRoutes);
 
-// Đăng ký nhóm API danh mục
+// Đăng ký API danh mục
 app.use("/api/categories", categoryRoutes);
 
 // Xử lý đường dẫn không tồn tại
-app.use((req, res) => {
-  res.status(404).json({
-    message: `Không tìm thấy ${req.method} ${req.originalUrl}`,
-  });
-});
+app.use(notFound);
+
+// Middleware xử lý lỗi luôn đặt cuối cùng
+app.use(errorHandler);
 
 export default app;
