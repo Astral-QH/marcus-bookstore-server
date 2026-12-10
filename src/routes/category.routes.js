@@ -1,12 +1,10 @@
-
 import { Router } from "express";
 
-import * as categoryController
-  from "../controllers/category.controller.js";
+import * as categoryController from "../controllers/category.controller.js";
 
 const router = Router();
 
 // Lấy danh sách danh mục
-router.get("/", categoryController.getAllCategories);
+router.get("/", categoryController.getAll);
 
 export default router;
