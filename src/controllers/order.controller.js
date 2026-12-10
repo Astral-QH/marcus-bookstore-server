@@ -1,0 +1,24 @@
+import * as Order from "../models/order.model.js";
+import { HttpError } from "../utils/HttpError.js";
+
+// POST /api/orders
+// Tạo đơn hàng
+export async function create(req, res) {
+  const order = await Order.create(req.valid.body);
+
+  res.status(201).json(order);
+}
+
+// GET /api/orders/:id
+// Lấy chi tiết đơn hàng
+export async function getById(req, res) {
+  const { id } = req.valid.params;
+
+  const order = await Order.findById(id);
+
+  if (!order) {
+    throw new HttpError(404, "Không tìm thấy đơn hàng");
+  }
+
+  res.json(order);
+}

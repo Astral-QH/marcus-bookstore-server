@@ -177,3 +177,46 @@ POST {{baseUrl}}/api/products
 Content-Type: application/json
 
 {"name": "Sách kiểm thử",}
+
+### LAB 6 - BUOC 4 - TRANSACTION
+
+### 31. Kiểm tra tồn kho Đắc Nhân Tâm
+GET {{baseUrl}}/api/products/1
+
+
+### 32. Kiểm tra tồn kho Nhà Giả Kim
+GET {{baseUrl}}/api/products/2
+
+
+### 33. Đặt hàng thành công
+# @name createOrderLab6
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+    "customerName": "Khách kiểm thử Lab 6",
+    "phone": "0900000000",
+    "address": "Địa chỉ kiểm thử, Bình Dương",
+    "items": [
+        {
+            "productId": 1,
+            "quantity": 2
+        },
+        {
+            "productId": 2,
+            "quantity": 1
+        }
+    ]
+}
+
+
+### 34. Lấy chi tiết đơn hàng vừa tạo
+GET {{baseUrl}}/api/orders/{{createOrderLab6.response.body.$.id}}
+
+
+### 35. Kiểm tra tồn kho Đắc Nhân Tâm sau đặt hàng
+GET {{baseUrl}}/api/products/1
+
+
+### 36. Kiểm tra tồn kho Nhà Giả Kim sau đặt hàng
+GET {{baseUrl}}/api/products/2

@@ -1,0 +1,199 @@
+import pool from "../config/db.js";
+import { HttpError } from "../utils/HttpError.js";
+
+const MAX_UNSIGNED_INT = 4294967295;
+
+// Gộp các dòng có cùng productId
+function mergeItems(items) {
+  const grouped = new Map();
+
+  for (const { productId, quantity } of items) {
+    const current = grouped.get(productId) || 0;
+    const totalQuantity = current + quantity;
+
+    if (totalQuantity > 99) {
+      throw new HttpError(400, `Sản phẩm #${productId} vượt quá 99 cuốn`);
+    }
+
+    grouped.set(productId, totalQuantity);
+  }
+
+  // Sắp xếp ID để thống nhất thứ tự khóa dòng
+  return [...grouped.entries()]
+    .map(([productId, quantity]) => ({
+      productId,
+      quantity,
+    }))
+    .sort((a, b) => a.productId - b.productId);
+}
+
+// 1. Tạo đơn hàng có Transaction
+export async function create({ customerName, phone, address, items }) {
+  const mergedItems = mergeItems(items);
+
+  const conn = await pool.getConnection();
+
+  let transactionStarted = false;
+  let discarded = false;
+
+  try {
+    // Bắt đầu Transaction
+    await conn.beginTransaction();
+    transactionStarted = true;
+
+    let total = 0;
+    const lines = [];
+
+    // Kiểm tra và khóa từng sản phẩm
+    for (const { productId, quantity } of mergedItems) {
+      const [rows] = await conn.execute(
+        `SELECT id, name, price, stock
+         FROM products
+         WHERE id = ?
+         FOR UPDATE`,
+        [productId],
+      );
+
+      const product = rows[0];
+
+      // Kiểm tra sản phẩm tồn tại
+      if (!product) {
+        throw new HttpError(400, `Sản phẩm #${productId} không tồn tại`);
+      }
+
+      // Kiểm tra tồn kho
+      if (product.stock < quantity) {
+        throw new HttpError(
+          409,
+          `"${product.name}" chỉ còn ${product.stock} sản phẩm`,
+        );
+      }
+
+      // Tính tổng tiền từ giá trong MariaDB
+      total += product.price * quantity;
+
+      if (total > MAX_UNSIGNED_INT) {
+        throw new HttpError(400, "Tổng tiền đơn hàng vượt giới hạn cho phép");
+      }
+
+      lines.push({
+        ...product,
+        quantity,
+      });
+    }
+
+    // Tạo đơn hàng
+    const [result] = await conn.execute(
+      `INSERT INTO orders (
+        user_id,
+        customer_name,
+        phone,
+        address,
+        total
+      )
+      VALUES (?, ?, ?, ?, ?)`,
+      [null, customerName, phone, address, total],
+    );
+
+    const orderId = result.insertId;
+
+    // Tạo chi tiết đơn hàng và trừ tồn kho
+    for (const line of lines) {
+      await conn.execute(
+        `INSERT INTO order_items (
+          order_id,
+          product_id,
+          quantity,
+          unit_price
+        )
+        VALUES (?, ?, ?, ?)`,
+        [orderId, line.id, line.quantity, line.price],
+      );
+
+      const [updated] = await conn.execute(
+        `UPDATE products
+         SET stock = stock - ?
+         WHERE id = ?
+           AND stock >= ?`,
+        [line.quantity, line.id, line.quantity],
+      );
+
+      if (updated.affectedRows !== 1) {
+        throw new HttpError(409, `Sản phẩm "${line.name}" không đủ tồn kho`);
+      }
+    }
+
+    // Lấy thông tin đơn vừa tạo
+    // Sử dụng cùng kết nối Transaction
+    const order = await findById(orderId, conn);
+
+    // Xác nhận toàn bộ thay đổi
+    await conn.commit();
+    transactionStarted = false;
+
+    return order;
+  } catch (err) {
+    // Hủy toàn bộ thay đổi nếu xảy ra lỗi
+    if (transactionStarted) {
+      try {
+        await conn.rollback();
+      } catch (rollbackErr) {
+        console.error("Rollback thất bại:", rollbackErr.message);
+
+        // Không tái sử dụng kết nối gặp lỗi
+        conn.destroy();
+        discarded = true;
+      }
+    }
+
+    throw err;
+  } finally {
+    // Trả kết nối về Connection Pool
+    if (!discarded) {
+      conn.release();
+    }
+  }
+}
+
+// 2. Lấy chi tiết đơn hàng
+export async function findById(id, executor = pool) {
+  const [orders] = await executor.execute(
+    `SELECT
+      id,
+      user_id AS userId,
+      customer_name AS customerName,
+      phone,
+      address,
+      total,
+      status,
+      created_at AS createdAt
+     FROM orders
+     WHERE id = ?`,
+    [id],
+  );
+
+  const order = orders[0];
+
+  if (!order) {
+    return undefined;
+  }
+
+  const [items] = await executor.execute(
+    `SELECT
+      oi.product_id AS productId,
+      p.name,
+      oi.quantity,
+      oi.unit_price AS unitPrice
+     FROM order_items oi
+     JOIN products p
+       ON p.id = oi.product_id
+     WHERE oi.order_id = ?
+     ORDER BY oi.id ASC`,
+    [id],
+  );
+
+  return {
+    ...order,
+    items,
+  };
+}
