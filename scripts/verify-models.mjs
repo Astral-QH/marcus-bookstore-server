@@ -124,7 +124,21 @@ try {
 
   assert.equal(book.name, "Đắc Nhân Tâm");
   assert.equal(book.price, 86000);
-  assert.equal(book.stock, 12);
+
+  // Tồn kho mong đợi, tùy theo trạng thái kiểm thử
+  const stockArg = process.argv.find((arg) => arg.startsWith("--stock1="));
+
+  const expectedStock = stockArg ? Number(stockArg.split("=")[1]) : 12;
+
+  assert.ok(
+    Number.isInteger(expectedStock) &&
+      expectedStock >= 0 &&
+      expectedStock <= 4294967295,
+    "Tồn kho mong đợi không hợp lệ",
+  );
+
+  assert.equal(book.stock, expectedStock);
+
   assert.equal(book.category, "Kỹ năng sống");
 
   assert.equal(book.image, "/images/books/dac-nhan-tam.jpg");

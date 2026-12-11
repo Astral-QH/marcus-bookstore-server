@@ -220,3 +220,128 @@ GET {{baseUrl}}/api/products/1
 
 ### 36. Kiểm tra tồn kho Nhà Giả Kim sau đặt hàng
 GET {{baseUrl}}/api/products/2
+
+### 37. Đặt hàng vượt tồn kho
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+    "customerName": "Khách kiểm thử thiếu hàng",
+    "phone": "0900000000",
+    "address": "Địa chỉ kiểm thử, Bình Dương",
+    "items": [
+        {
+            "productId": 2,
+            "quantity": 99
+        }
+    ]
+}
+
+
+### 38. Đơn hàng có một sản phẩm không đủ tồn kho
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+    "customerName": "Khách kiểm thử Rollback",
+    "phone": "0900000000",
+    "address": "Địa chỉ kiểm thử, Bình Dương",
+    "items": [
+        {
+            "productId": 1,
+            "quantity": 1
+        },
+        {
+            "productId": 2,
+            "quantity": 99
+        }
+    ]
+}
+
+
+### 39. Kiểm thử sản phẩm trùng lặp vượt tồn kho
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+    "customerName": "Khách kiểm thử trùng sản phẩm",
+    "phone": "0900000000",
+    "address": "Địa chỉ kiểm thử, Bình Dương",
+    "items": [
+        {
+            "productId": 2,
+            "quantity": 2
+        },
+        {
+            "productId": 2,
+            "quantity": 1
+        }
+    ]
+}
+
+### 40. Thông tin đặt hàng không hợp lệ
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+    "customerName": "A",
+    "phone": "123",
+    "address": "",
+    "items": []
+}
+
+
+### 41. Đặt mua sản phẩm không tồn tại
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+    "customerName": "Khách kiểm thử",
+    "phone": "0900000000",
+    "address": "Địa chỉ kiểm thử, Bình Dương",
+    "items": [
+        {
+            "productId": 2147483647,
+            "quantity": 1
+        }
+    ]
+}
+
+
+### 42. Kiểm tra Client tự thay đổi giá bán
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+    "customerName": "Khách kiểm thử",
+    "phone": "0900000000",
+    "address": "Địa chỉ kiểm thử, Bình Dương",
+    "items": [
+        {
+            "productId": 1,
+            "quantity": 1,
+            "price": 1000
+        }
+    ]
+}
+
+
+### 43. Kiểm tra ID đơn hàng không hợp lệ
+GET {{baseUrl}}/api/orders/abc
+
+
+### 44. Kiểm tra đơn hàng không tồn tại
+GET {{baseUrl}}/api/orders/2147483647
+
+
+### 45. Kiểm tra tồn kho cuối cùng ID 1
+GET {{baseUrl}}/api/products/1
+
+
+### 46. Kiểm tra tồn kho cuối cùng ID 2
+GET {{baseUrl}}/api/products/2
+
+### LAB 6 - BUOC 5 - KIEM THU TONG THE
+
+### 47. Xóa sản phẩm đã được đơn hàng tham chiếu
+DELETE {{baseUrl}}/api/products/1
