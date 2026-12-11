@@ -1,5 +1,5 @@
 
-@baseUrl = http://localhost:4000
+@baseUrl = http://127.0.0.1:4000
 @statusOrderId = 1
 ### LAB 6 - BUOC 3
 
@@ -648,3 +648,142 @@ Content-Type: application/json
 {
     "name": ""
 }
+
+### 97. Tạo sản phẩm thuộc danh mục kiểm thử
+# @name createCategoryBookLab6
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+    "name": "Sách kiểm thử danh mục Lab 6",
+    "price": 99000,
+    "stock": 5,
+    "categoryId": {{createCategoryLab6.response.body.$.id}}
+}
+
+### 98. Xóa danh mục đang có sản phẩm
+DELETE {{baseUrl}}/api/categories/{{createCategoryLab6.response.body.$.id}}
+
+### 99. Xóa sản phẩm kiểm thử
+DELETE {{baseUrl}}/api/products/{{createCategoryBookLab6.response.body.$.id}}
+
+### 100. Xóa danh mục kiểm thử
+DELETE {{baseUrl}}/api/categories/{{createCategoryLab6.response.body.$.id}}
+
+### 101. Kiểm tra danh mục đã bị xóa
+GET {{baseUrl}}/api/categories/{{createCategoryLab6.response.body.$.id}}
+
+### LAB 6 - BTVN 4 - CRUD NGUOI DUNG
+
+### 102. Lấy danh sách khách hàng
+GET {{baseUrl}}/api/users
+
+### 103. Thêm người dùng không hợp lệ
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+
+{
+    "fullName": "A",
+    "email": "abc",
+    "password": "123"
+}
+
+### 104. Thêm người dùng hợp lệ
+# @name createUserLab6
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+
+{
+    "fullName": "Khách kiểm thử Marcus",
+    "email": "marcus.lab6@example.test",
+    "password": "Lab6-Test-2026!"
+}
+
+### 105. Thêm người dùng trùng email
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+
+{
+    "fullName": "Khách kiểm thử trùng email",
+    "email": "marcus.lab6@example.test",
+    "password": "Lab6-Test-2026!"
+}
+
+### 106. Lấy chi tiết người dùng
+GET {{baseUrl}}/api/users/{{createUserLab6.response.body.$.id}}
+
+### 107. Cập nhật thông tin và mật khẩu
+PUT {{baseUrl}}/api/users/{{createUserLab6.response.body.$.id}}
+Content-Type: application/json
+
+{
+    "fullName": "Khách Marcus đã cập nhật",
+    "password": "Lab6-Updated-2026!"
+}
+
+### 108. Không cho phép tự nâng quyền admin
+PUT {{baseUrl}}/api/users/{{createUserLab6.response.body.$.id}}
+Content-Type: application/json
+
+{
+    "role": "admin"
+}
+
+### 109. Xóa người dùng kiểm thử
+DELETE {{baseUrl}}/api/users/{{createUserLab6.response.body.$.id}}
+
+### 110. Kiểm tra người dùng đã bị xóa
+GET {{baseUrl}}/api/users/{{createUserLab6.response.body.$.id}}
+
+### LAB 6 - BTVN 4 - CRUD DON HANG
+
+### 111. Tạo đơn hàng kiểm thử riêng
+# @name createDeleteOrderLab6
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+    "customerName": "Khách kiểm thử xóa đơn Lab 6",
+    "phone": "0900000000",
+    "address": "Địa chỉ kiểm thử, Bình Dương",
+    "items": [
+        {
+            "productId": 2,
+            "quantity": 1
+        }
+    ]
+}
+
+### 112. Xóa đơn hàng chưa hủy
+DELETE {{baseUrl}}/api/orders/{{createDeleteOrderLab6.response.body.$.id}}
+
+### 113. Hủy đơn hàng và hoàn kho
+PATCH {{baseUrl}}/api/orders/{{createDeleteOrderLab6.response.body.$.id}}/status
+Content-Type: application/json
+
+{
+    "status": "cancelled"
+}
+
+### 114. Xóa đơn hàng đã hủy
+DELETE {{baseUrl}}/api/orders/{{createDeleteOrderLab6.response.body.$.id}}
+
+### 115. Kiểm tra đơn hàng đã bị xóa
+GET {{baseUrl}}/api/orders/{{createDeleteOrderLab6.response.body.$.id}}
+
+### 116. Kiểm tra tồn kho sau khi xóa đơn
+GET {{baseUrl}}/api/products/2
+
+### LAB 6 - BTVN 4 - KIEM TRA HOI QUY
+
+### 117. Kiểm tra đủ 16 danh mục
+GET {{baseUrl}}/api/categories
+
+### 118. Kiểm tra đủ 80 sản phẩm
+GET {{baseUrl}}/api/products
+
+### 119. Kiểm tra đơn hàng gốc BTVN 3
+GET {{baseUrl}}/api/orders/{{statusOrderId}}
+
+### 120. Kiểm tra dữ liệu khách hàng
+GET {{baseUrl}}/api/users
