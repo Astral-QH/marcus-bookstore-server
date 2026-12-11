@@ -481,7 +481,9 @@ Content-Type: application/json
 }
 
 
-### 69. Kiểm tra bảo vệ nghiệp vụ hủy đơn
+### 69. Hủy đơn hàng - Kiem thu cu BTVN 2
+# Tu BTVN 3: request nay tra ve 200 va hoan kho.
+# Khong chay khi dang kiem thu tu Request 75.
 PATCH {{baseUrl}}/api/orders/{{statusOrderId}}/status
 Content-Type: application/json
 
@@ -507,3 +509,87 @@ GET {{baseUrl}}/api/products/1
 
 ### 74. Kiểm tra tồn kho Nhà Giả Kim
 GET {{baseUrl}}/api/products/2
+
+### LAB 6 - BTVN 3 - HUY DON VA HOAN TON KHO
+
+### 75. Kiểm tra đơn hàng trước khi hủy
+GET {{baseUrl}}/api/orders/{{statusOrderId}}
+
+
+### 76. Kiểm tra tồn kho Đắc Nhân Tâm trước hủy
+GET {{baseUrl}}/api/products/1
+
+
+### 77. Kiểm tra tồn kho Nhà Giả Kim trước hủy
+GET {{baseUrl}}/api/products/2
+
+### 78. Hủy đơn hàng và hoàn tồn kho
+PATCH {{baseUrl}}/api/orders/{{statusOrderId}}/status
+Content-Type: application/json
+
+{
+    "status": "cancelled"
+}
+
+
+### 79. Kiểm tra chi tiết đơn đã hủy
+GET {{baseUrl}}/api/orders/{{statusOrderId}}
+
+
+### 80. Kiểm tra tồn kho Đắc Nhân Tâm sau hủy
+GET {{baseUrl}}/api/products/1
+
+
+### 81. Kiểm tra tồn kho Nhà Giả Kim sau hủy
+GET {{baseUrl}}/api/products/2
+
+### 82. Gửi lại yêu cầu hủy đơn
+PATCH {{baseUrl}}/api/orders/{{statusOrderId}}/status
+Content-Type: application/json
+
+{
+    "status": "cancelled"
+}
+
+
+### 83. Kiểm tra tồn kho ID 1 sau hủy lần hai
+GET {{baseUrl}}/api/products/1
+
+
+### 84. Kiểm tra tồn kho ID 2 sau hủy lần hai
+GET {{baseUrl}}/api/products/2
+
+### 85. Không cho phép khôi phục đơn đã hủy
+PATCH {{baseUrl}}/api/orders/{{statusOrderId}}/status
+Content-Type: application/json
+
+{
+    "status": "confirmed"
+}
+
+
+### 86. Lấy danh sách đơn hàng đã hủy
+GET {{baseUrl}}/api/orders?status=cancelled
+
+
+### 87. Kiểm tra danh sách đơn đã xác nhận
+GET {{baseUrl}}/api/orders?status=confirmed
+
+
+### 88. Hủy đơn hàng không tồn tại
+PATCH {{baseUrl}}/api/orders/2147483647/status
+Content-Type: application/json
+
+{
+    "status": "cancelled"
+}
+
+
+### 89. Hủy đơn kèm thuộc tính không được phép
+PATCH {{baseUrl}}/api/orders/{{statusOrderId}}/status
+Content-Type: application/json
+
+{
+    "status": "cancelled",
+    "stock": 100
+}
