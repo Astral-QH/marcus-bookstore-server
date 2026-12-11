@@ -31,4 +31,11 @@ router.patch(
   orderController.updateStatus,
 );
 
+// Xóa đơn hàng đã hủy
+router.delete(
+  "/:id",
+  validate(idParamSchema, "params"),
+  orderController.remove,
+);
+
 export default router;

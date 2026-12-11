@@ -593,3 +593,58 @@ Content-Type: application/json
     "status": "cancelled",
     "stock": 100
 }
+
+### LAB 6 - BTVN 4 - CRUD DANH MUC
+
+### 90. Lấy danh sách danh mục
+GET {{baseUrl}}/api/categories
+
+
+### 91. Thêm danh mục không hợp lệ
+POST {{baseUrl}}/api/categories
+Content-Type: application/json
+
+{
+    "name": "A"
+}
+
+
+### 92. Thêm danh mục trùng tên
+POST {{baseUrl}}/api/categories
+Content-Type: application/json
+
+{
+    "name": "Văn học"
+}
+
+
+### 93. Thêm danh mục kiểm thử
+# @name createCategoryLab6
+POST {{baseUrl}}/api/categories
+Content-Type: application/json
+
+{
+    "name": "Danh mục kiểm thử Lab 6"
+}
+
+
+### 94. Lấy chi tiết danh mục vừa thêm
+GET {{baseUrl}}/api/categories/{{createCategoryLab6.response.body.$.id}}
+
+
+### 95. Cập nhật tên danh mục
+PUT {{baseUrl}}/api/categories/{{createCategoryLab6.response.body.$.id}}
+Content-Type: application/json
+
+{
+    "name": "Danh mục Lab 6 đã cập nhật"
+}
+
+
+### 96. Cập nhật danh mục không hợp lệ
+PUT {{baseUrl}}/api/categories/{{createCategoryLab6.response.body.$.id}}
+Content-Type: application/json
+
+{
+    "name": ""
+}

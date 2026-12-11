@@ -252,36 +252,28 @@ async function restoreStock(conn, orderId) {
 
   // Đơn hàng phải có chi tiết sản phẩm
   if (items.length === 0) {
-    throw new HttpError(
-      409,
-      "Đơn hàng không có chi tiết sản phẩm",
-    );
+    throw new HttpError(409, "Đơn hàng không có chi tiết sản phẩm");
   }
 
   // Gộp số lượng nếu có sản phẩm trùng lặp
   const quantities = new Map();
 
   for (const { productId, quantity } of items) {
-    const total =
-      (quantities.get(productId) || 0) + quantity;
+    const total = (quantities.get(productId) || 0) + quantity;
 
     if (
       !Number.isSafeInteger(quantity) ||
       quantity <= 0 ||
       total > MAX_UNSIGNED_INT
     ) {
-      throw new HttpError(
-        409,
-        "Số lượng hoàn kho không hợp lệ",
-      );
+      throw new HttpError(409, "Số lượng hoàn kho không hợp lệ");
     }
 
     quantities.set(productId, total);
   }
 
   // Hoàn kho theo thứ tự ID sản phẩm
-  const sortedItems = [...quantities.entries()]
-    .sort((a, b) => a[0] - b[0]);
+  const sortedItems = [...quantities.entries()].sort((a, b) => a[0] - b[0]);
 
   for (const [productId, quantity] of sortedItems) {
     const [result] = await conn.execute(
@@ -289,19 +281,12 @@ async function restoreStock(conn, orderId) {
        SET stock = stock + ?
        WHERE id = ?
          AND stock <= ?`,
-      [
-        quantity,
-        productId,
-        MAX_UNSIGNED_INT - quantity,
-      ],
+      [quantity, productId, MAX_UNSIGNED_INT - quantity],
     );
 
     // Kiểm tra kết quả cập nhật tồn kho
     if (result.affectedRows !== 1) {
-      throw new HttpError(
-        409,
-        `Không thể hoàn kho sản phẩm #${productId}`,
-      );
+      throw new HttpError(409, `Không thể hoàn kho sản phẩm #${productId}`);
     }
   }
 }
@@ -333,24 +318,15 @@ export async function updateStatus(id, status) {
 
     // Kiểm tra đơn hàng tồn tại
     if (!current) {
-      throw new HttpError(
-        404,
-        "Không tìm thấy đơn hàng",
-      );
+      throw new HttpError(404, "Không tìm thấy đơn hàng");
     }
 
     // Chỉ xử lý khi trạng thái thực sự thay đổi
     if (status !== current.status) {
-
       // Trường hợp hủy đơn hàng
       if (status === "cancelled") {
-
         // Chỉ cho phép hủy đơn chưa giao hàng
-        if (
-          !["pending", "confirmed"].includes(
-            current.status,
-          )
-        ) {
+        if (!["pending", "confirmed"].includes(current.status)) {
           throw new HttpError(
             409,
             `Không thể hủy đơn hàng ở trạng thái ${current.status}`,
@@ -359,9 +335,7 @@ export async function updateStatus(id, status) {
 
         // Hoàn tồn kho trong cùng Transaction
         await restoreStock(conn, id);
-
       } else {
-
         // Kiểm tra chuyển trạng thái thông thường
         if (NEXT_STATUS[current.status] !== status) {
           throw new HttpError(
@@ -389,18 +363,13 @@ export async function updateStatus(id, status) {
     transactionStarted = false;
 
     return order;
-
   } catch (err) {
-
     // Hủy toàn bộ thay đổi nếu xảy ra lỗi
     if (transactionStarted) {
       try {
         await conn.rollback();
       } catch (rollbackErr) {
-        console.error(
-          "Rollback thất bại:",
-          rollbackErr.message,
-        );
+        console.error("Rollback thất bại:", rollbackErr.message);
 
         conn.destroy();
 
@@ -409,10 +378,70 @@ export async function updateStatus(id, status) {
     }
 
     throw err;
-
   } finally {
-
     // Trả kết nối về Connection Pool
+    if (!discarded) {
+      conn.release();
+    }
+  }
+}
+
+// 5. Xóa đơn hàng đã hủy
+export async function remove(id) {
+  const conn = await pool.getConnection();
+
+  let transactionStarted = false;
+  let discarded = false;
+
+  try {
+    await conn.beginTransaction();
+
+    transactionStarted = true;
+
+    // Khóa đơn hàng trước khi xóa
+    const [rows] = await conn.execute(
+      `SELECT id, status
+       FROM orders
+       WHERE id = ?
+       FOR UPDATE`,
+      [id],
+    );
+
+    const order = rows[0];
+
+    if (!order) {
+      throw new HttpError(404, "Không tìm thấy đơn hàng");
+    }
+
+    // Chỉ được xóa đơn đã hủy
+    if (order.status !== "cancelled") {
+      throw new HttpError(409, "Chỉ được xóa đơn hàng đã hủy");
+    }
+
+    // Xóa đơn hàng
+    await conn.execute(
+      `DELETE FROM orders
+       WHERE id = ?`,
+      [id],
+    );
+
+    await conn.commit();
+
+    transactionStarted = false;
+  } catch (err) {
+    if (transactionStarted) {
+      try {
+        await conn.rollback();
+      } catch (rollbackErr) {
+        console.error("Rollback thất bại:", rollbackErr.message);
+
+        conn.destroy();
+        discarded = true;
+      }
+    }
+
+    throw err;
+  } finally {
     if (!discarded) {
       conn.release();
     }

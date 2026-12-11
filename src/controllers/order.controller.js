@@ -42,3 +42,12 @@ export async function updateStatus(req, res) {
 
   res.json(order);
 }
+
+// DELETE /api/orders/:id
+export async function remove(req, res) {
+  const { id } = req.valid.params;
+
+  await Order.remove(id);
+
+  res.status(204).end();
+}

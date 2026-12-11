@@ -15,6 +15,6 @@ try {
 }
 
 // Khởi động Express Server
-app.listen(PORT, () => {
-  console.log(`Marcus Bookstore API đang chạy tại http://localhost:${PORT}`);
+app.listen(PORT, "127.0.0.1", () => {
+  console.log(`Marcus Bookstore API đang chạy tại http://127.0.0.1:${PORT}`);
 });
