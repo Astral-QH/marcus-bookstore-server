@@ -4,7 +4,11 @@ import * as orderController from "../controllers/order.controller.js";
 
 import { validate } from "../middlewares/validate.js";
 
-import { orderSchema, orderQuerySchema } from "../validators/order.schema.js";
+import {
+  orderSchema,
+  orderQuerySchema,
+  orderStatusUpdateSchema,
+} from "../validators/order.schema.js";
 
 import { idParamSchema } from "../validators/product.schema.js";
 
@@ -18,5 +22,13 @@ router.post("/", validate(orderSchema), orderController.create);
 
 // Lấy chi tiết đơn hàng
 router.get("/:id", validate(idParamSchema, "params"), orderController.getById);
+
+// Cập nhật trạng thái đơn hàng
+router.patch(
+  "/:id/status",
+  validate(idParamSchema, "params"),
+  validate(orderStatusUpdateSchema),
+  orderController.updateStatus,
+);
 
 export default router;

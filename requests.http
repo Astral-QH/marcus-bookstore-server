@@ -1,6 +1,6 @@
 
 @baseUrl = http://localhost:4000
-
+@statusOrderId = 1
 ### LAB 6 - BUOC 3
 
 ### 01. Kiểm tra Health API
@@ -386,3 +386,124 @@ GET {{baseUrl}}/api/orders?status=pending&status=done
 
 ### 57. Kiểm tra tham số không được phép
 GET {{baseUrl}}/api/orders?status=pending&unknown=1
+
+### LAB 6 - BTVN 2 - CAP NHAT TRANG THAI DON HANG
+
+### 58. Kiểm tra trạng thái ban đầu
+GET {{baseUrl}}/api/orders/{{statusOrderId}}
+
+
+### 59. Chuyển trạng thái bỏ qua bước
+PATCH {{baseUrl}}/api/orders/{{statusOrderId}}/status
+Content-Type: application/json
+
+{
+    "status": "done"
+}
+
+
+### 60. Thiếu thuộc tính status
+PATCH {{baseUrl}}/api/orders/{{statusOrderId}}/status
+Content-Type: application/json
+
+{}
+
+
+### 61. Trạng thái không hợp lệ
+PATCH {{baseUrl}}/api/orders/{{statusOrderId}}/status
+Content-Type: application/json
+
+{
+    "status": "abc"
+}
+
+
+### 62. Sai kiểu dữ liệu status
+PATCH {{baseUrl}}/api/orders/{{statusOrderId}}/status
+Content-Type: application/json
+
+{
+    "status": 123
+}
+
+
+### 63. Cập nhật kèm thuộc tính không được phép
+PATCH {{baseUrl}}/api/orders/{{statusOrderId}}/status
+Content-Type: application/json
+
+{
+    "status": "confirmed",
+    "total": 1000
+}
+
+
+### 64. ID đơn hàng không hợp lệ
+PATCH {{baseUrl}}/api/orders/abc/status
+Content-Type: application/json
+
+{
+    "status": "confirmed"
+}
+
+
+### 65. Cập nhật đơn hàng không tồn tại
+PATCH {{baseUrl}}/api/orders/2147483647/status
+Content-Type: application/json
+
+{
+    "status": "confirmed"
+}
+
+### 66. Xác nhận đơn hàng
+PATCH {{baseUrl}}/api/orders/{{statusOrderId}}/status
+Content-Type: application/json
+
+{
+    "status": "confirmed"
+}
+
+
+### 67. Gửi lại trạng thái hiện tại
+PATCH {{baseUrl}}/api/orders/{{statusOrderId}}/status
+Content-Type: application/json
+
+{
+    "status": "confirmed"
+}
+
+
+### 68. Chuyển ngược trạng thái
+PATCH {{baseUrl}}/api/orders/{{statusOrderId}}/status
+Content-Type: application/json
+
+{
+    "status": "pending"
+}
+
+
+### 69. Kiểm tra bảo vệ nghiệp vụ hủy đơn
+PATCH {{baseUrl}}/api/orders/{{statusOrderId}}/status
+Content-Type: application/json
+
+{
+    "status": "cancelled"
+}
+
+### 70. Kiểm tra chi tiết đơn hàng
+GET {{baseUrl}}/api/orders/{{statusOrderId}}
+
+
+### 71. Kiểm tra danh sách đơn chờ xác nhận
+GET {{baseUrl}}/api/orders?status=pending
+
+
+### 72. Kiểm tra danh sách đơn đã xác nhận
+GET {{baseUrl}}/api/orders?status=confirmed
+
+
+### 73. Kiểm tra tồn kho Đắc Nhân Tâm
+GET {{baseUrl}}/api/products/1
+
+
+### 74. Kiểm tra tồn kho Nhà Giả Kim
+GET {{baseUrl}}/api/products/2

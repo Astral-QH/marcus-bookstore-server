@@ -30,3 +30,15 @@ export async function getAll(req, res) {
 
   res.json(orders);
 }
+
+// PATCH /api/orders/:id/status
+// Cập nhật trạng thái đơn hàng
+export async function updateStatus(req, res) {
+  const { id } = req.valid.params;
+
+  const { status } = req.valid.body;
+
+  const order = await Order.updateStatus(id, status);
+
+  res.json(order);
+}

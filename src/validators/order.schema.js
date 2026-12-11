@@ -45,3 +45,8 @@ export const orderStatusSchema = z.enum([
 export const orderQuerySchema = z.strictObject({
   status: orderStatusSchema.optional(),
 });
+
+// Kiểm tra dữ liệu cập nhật trạng thái đơn hàng
+export const orderStatusUpdateSchema = z.strictObject({
+  status: orderStatusSchema,
+});

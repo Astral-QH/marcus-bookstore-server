@@ -228,3 +228,98 @@ export async function findAll({ status } = {}) {
 
   return rows;
 }
+
+// Các trạng thái được phép chuyển tiếp
+const NEXT_STATUS = {
+  pending: "confirmed",
+  confirmed: "shipping",
+  shipping: "done",
+};
+
+// 4. Cập nhật trạng thái đơn hàng
+export async function updateStatus(id, status) {
+  const conn = await pool.getConnection();
+
+  let transactionStarted = false;
+  let discarded = false;
+
+  try {
+    // Bắt đầu Transaction
+    await conn.beginTransaction();
+
+    transactionStarted = true;
+
+    // Khóa đơn hàng cần cập nhật
+    const [rows] = await conn.execute(
+      `SELECT id, status
+       FROM orders
+       WHERE id = ?
+       FOR UPDATE`,
+      [id],
+    );
+
+    const current = rows[0];
+
+    // Kiểm tra đơn hàng tồn tại
+    if (!current) {
+      throw new HttpError(404, "Không tìm thấy đơn hàng");
+    }
+
+    // Chưa xử lý hủy đơn trong BTVN 2
+    if (status === "cancelled") {
+      throw new HttpError(
+        409,
+        "Hủy đơn và hoàn tồn kho sẽ được xử lý ở BTVN 3",
+      );
+    }
+
+    // Chỉ cập nhật nếu trạng thái thay đổi
+    if (status !== current.status) {
+      // Kiểm tra quy tắc chuyển trạng thái
+      if (NEXT_STATUS[current.status] !== status) {
+        throw new HttpError(
+          409,
+          `Không thể chuyển từ ${current.status} sang ${status}`,
+        );
+      }
+
+      // Cập nhật trạng thái đơn hàng
+      await conn.execute(
+        `UPDATE orders
+         SET status = ?
+         WHERE id = ?`,
+        [status, id],
+      );
+    }
+
+    // Lấy lại chi tiết đơn hàng
+    const order = await findById(id, conn);
+
+    // Xác nhận thay đổi
+    await conn.commit();
+
+    transactionStarted = false;
+
+    return order;
+  } catch (err) {
+    // Hủy thay đổi nếu xảy ra lỗi
+    if (transactionStarted) {
+      try {
+        await conn.rollback();
+      } catch (rollbackErr) {
+        console.error("Rollback thất bại:", rollbackErr.message);
+
+        conn.destroy();
+
+        discarded = true;
+      }
+    }
+
+    throw err;
+  } finally {
+    // Trả kết nối về Connection Pool
+    if (!discarded) {
+      conn.release();
+    }
+  }
+}
