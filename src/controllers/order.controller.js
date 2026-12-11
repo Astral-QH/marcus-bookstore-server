@@ -22,3 +22,11 @@ export async function getById(req, res) {
 
   res.json(order);
 }
+
+// GET /api/orders
+// Lấy danh sách đơn hàng theo trạng thái
+export async function getAll(req, res) {
+  const orders = await Order.findAll(req.valid.query);
+
+  res.json(orders);
+}

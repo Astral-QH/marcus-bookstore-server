@@ -197,3 +197,34 @@ export async function findById(id, executor = pool) {
     items,
   };
 }
+
+// 3. Lấy danh sách đơn hàng
+// Hỗ trợ lọc theo trạng thái
+export async function findAll({ status } = {}) {
+  let sql = `
+    SELECT
+      id,
+      user_id AS userId,
+      customer_name AS customerName,
+      total,
+      status,
+      created_at AS createdAt
+    FROM orders
+  `;
+
+  const params = [];
+
+  // Lọc theo trạng thái nếu có
+  if (status !== undefined) {
+    sql += " WHERE status = ?";
+
+    params.push(status);
+  }
+
+  // Hiển thị đơn hàng mới nhất trước
+  sql += " ORDER BY id DESC";
+
+  const [rows] = await pool.execute(sql, params);
+
+  return rows;
+}

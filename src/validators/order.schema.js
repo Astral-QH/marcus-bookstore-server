@@ -31,3 +31,17 @@ export const orderSchema = z.strictObject({
     .min(1, "Giỏ hàng đang trống")
     .max(100, "Giỏ hàng tối đa 100 dòng sản phẩm"),
 });
+
+// Các trạng thái đơn hàng hợp lệ
+export const orderStatusSchema = z.enum([
+  "pending",
+  "confirmed",
+  "shipping",
+  "done",
+  "cancelled",
+]);
+
+// Kiểm tra tham số lọc danh sách đơn hàng
+export const orderQuerySchema = z.strictObject({
+  status: orderStatusSchema.optional(),
+});

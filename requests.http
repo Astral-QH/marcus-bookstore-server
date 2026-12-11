@@ -345,3 +345,44 @@ GET {{baseUrl}}/api/products/2
 
 ### 47. Xóa sản phẩm đã được đơn hàng tham chiếu
 DELETE {{baseUrl}}/api/products/1
+
+### LAB 6 - BTVN 1 - DANH SACH DON HANG
+
+### 48. Lấy toàn bộ danh sách đơn hàng
+GET {{baseUrl}}/api/orders
+
+
+### 49. Lấy đơn hàng đang chờ xác nhận
+GET {{baseUrl}}/api/orders?status=pending
+
+
+### 50. Lấy đơn hàng đã xác nhận
+GET {{baseUrl}}/api/orders?status=confirmed
+
+
+### 51. Lấy đơn hàng đang giao
+GET {{baseUrl}}/api/orders?status=shipping
+
+
+### 52. Lấy đơn hàng đã hoàn thành
+GET {{baseUrl}}/api/orders?status=done
+
+
+### 53. Lấy đơn hàng đã hủy
+GET {{baseUrl}}/api/orders?status=cancelled
+
+
+### 54. Kiểm tra trạng thái không hợp lệ
+GET {{baseUrl}}/api/orders?status=abc
+
+
+### 55. Kiểm tra trạng thái rỗng
+GET {{baseUrl}}/api/orders?status=
+
+
+### 56. Kiểm tra nhiều tham số status
+GET {{baseUrl}}/api/orders?status=pending&status=done
+
+
+### 57. Kiểm tra tham số không được phép
+GET {{baseUrl}}/api/orders?status=pending&unknown=1
