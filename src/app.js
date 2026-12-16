@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import { z } from "zod";
 
+import authRoutes from "./routes/auth.routes.js";
 import productRoutes from "./routes/product.routes.js";
 import categoryRoutes from "./routes/category.routes.js";
 import orderRoutes from "./routes/order.routes.js";
@@ -14,7 +15,7 @@ z.config(z.locales.vi());
 
 const app = express();
 
-// Chỉ cho phép Frontend có origin phù hợp đọc API
+// Cấu hình CORS
 app.use(
   cors({
     origin: process.env.CLIENT_URL || "http://localhost:5173",
@@ -30,6 +31,9 @@ app.get("/api/health", (req, res) => {
     time: new Date().toISOString(),
   });
 });
+
+// API xác thực
+app.use("/api/auth", authRoutes);
 
 // API sản phẩm
 app.use("/api/products", productRoutes);

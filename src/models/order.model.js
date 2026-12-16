@@ -28,7 +28,10 @@ function mergeItems(items) {
 }
 
 // 1. Tạo đơn hàng có Transaction
-export async function create({ customerName, phone, address, items }) {
+export async function create({ userId, customerName, phone, address, items }) {
+  if (!Number.isSafeInteger(userId) || userId <= 0) {
+    throw new HttpError(400, "ID người dùng không hợp lệ");
+  }
   const mergedItems = mergeItems(items);
 
   const conn = await pool.getConnection();
@@ -92,7 +95,7 @@ export async function create({ customerName, phone, address, items }) {
         total
       )
       VALUES (?, ?, ?, ?, ?)`,
-      [null, customerName, phone, address, total],
+      [userId, customerName, phone, address, total],
     );
 
     const orderId = result.insertId;
@@ -446,4 +449,21 @@ export async function remove(id) {
       conn.release();
     }
   }
+}
+
+// 6. Lấy danh sách đơn hàng của người dùng
+export async function findByUser(userId) {
+  const [rows] = await pool.execute(
+    `SELECT
+      id,
+      total,
+      status,
+      created_at AS createdAt
+     FROM orders
+     WHERE user_id = ?
+     ORDER BY id DESC`,
+    [userId],
+  );
+
+  return rows;
 }
