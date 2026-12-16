@@ -1,4 +1,3 @@
-
 import * as Order from "../models/order.model.js";
 
 import { HttpError } from "../utils/HttpError.js";
@@ -19,9 +18,7 @@ export async function create(req, res) {
 // 2. GET /api/orders/my
 // Lấy đơn hàng của người dùng hiện tại
 export async function getMine(req, res) {
-  const orders = await Order.findByUser(
-    req.user.id,
-  );
+  const orders = await Order.findByUser(req.user.id);
 
   res.json(orders);
 }
@@ -33,17 +30,8 @@ export async function getById(req, res) {
 
   const order = await Order.findById(id);
 
-  if (
-    !order ||
-    (
-      order.userId !== req.user.id &&
-      req.user.role !== "admin"
-    )
-  ) {
-    throw new HttpError(
-      404,
-      "Không tìm thấy đơn hàng",
-    );
+  if (!order || (order.userId !== req.user.id && req.user.role !== "admin")) {
+    throw new HttpError(404, "Không tìm thấy đơn hàng");
   }
 
   res.json(order);
@@ -52,9 +40,7 @@ export async function getById(req, res) {
 // 4. GET /api/orders
 // Lấy danh sách đơn hàng - Admin
 export async function getAll(req, res) {
-  const orders = await Order.findAll(
-    req.valid.query,
-  );
+  const orders = await Order.findAll(req.valid.query);
 
   res.json(orders);
 }
@@ -66,10 +52,7 @@ export async function updateStatus(req, res) {
 
   const { status } = req.valid.body;
 
-  const order = await Order.updateStatus(
-    id,
-    status,
-  );
+  const order = await Order.updateStatus(id, status);
 
   res.json(order);
 }
