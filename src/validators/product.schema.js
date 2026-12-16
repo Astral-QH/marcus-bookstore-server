@@ -69,19 +69,41 @@ export const productStockSchema = z.strictObject({
   stock: stockSchema,
 });
 
-// 4. Schema tìm kiếm, lọc và phân trang
+
+// Chuyển tham số giá và tồn kho từ chuỗi sang số
+const unsignedQuerySchema = z
+  .string()
+  .regex(/^\d+$/)
+  .transform(Number)
+  .pipe(
+    z.number().int().min(0).max(MAX_UNSIGNED_INT),
+  );
+
+// Schema tìm kiếm, lọc và phân trang
 export const productQuerySchema = z.strictObject({
   keyword: z.string().trim().max(200).optional(),
 
   categoryId: numericParamSchema.optional(),
 
-  sort: z.enum(["newest", "price_asc", "price_desc"]).default("newest"),
+  sort: z.enum([
+    "newest",
+    "id_asc",
+    "price_asc",
+    "price_desc",
+    "stock_asc",
+  ]).default("newest"),
 
   page: numericParamSchema.default(1),
 
   limit: numericParamSchema
-    .pipe(z.number().max(50, "Mỗi trang tối đa 50 sản phẩm"))
+    .pipe(z.number().max(50))
     .default(12),
+
+  maxPrice: unsignedQuerySchema.optional(),
+
+  minStock: unsignedQuerySchema.optional(),
+
+  maxStock: unsignedQuerySchema.optional(),
 });
 
 // 5. Schema kiểm tra ID trên URL

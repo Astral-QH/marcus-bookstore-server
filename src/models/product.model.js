@@ -19,8 +19,10 @@ const SELECT_PRODUCT = `
 // Các phương thức sắp xếp được phép
 const ORDER_BY = {
   newest: "p.id DESC",
+  id_asc: "p.id ASC",
   price_asc: "p.price ASC, p.id ASC",
   price_desc: "p.price DESC, p.id ASC",
+  stock_asc: "p.stock ASC, p.id ASC",
 };
 
 // Ánh xạ thuộc tính JSON sang cột SQL
@@ -34,59 +36,32 @@ const UPDATE_FIELDS = {
 };
 
 // 1. Lấy danh sách sản phẩm
-// Hỗ trợ tìm kiếm, lọc, sắp xếp và phân trang
 export async function findAll({
   keyword,
   categoryId,
   sort = "newest",
   page = 1,
   limit = 12,
+  maxPrice,
+  minStock,
+  maxStock,
 } = {}) {
-  const where = [];
-  const params = [];
-
-  if (!Object.hasOwn(ORDER_BY, sort)) {
-    throw new HttpError(400, "Kiểu sắp xếp không hợp lệ");
+  if (maxPrice !== undefined) {
+    where.push("p.price <= ?");
+    params.push(maxPrice);
   }
 
-  // Tìm kiếm tiếng Việt có dấu và không dấu
-  if (keyword?.trim()) {
-    const normalizedKeyword = keyword
-      .trim()
-      .toLowerCase()
-      .replace(/đ/g, "d")
-      .replace(/\s+/g, " ")
-      .replace(/[!%_]/g, (char) => `!${char}`);
-
-    where.push(`
-      REPLACE(LOWER(p.name), 'đ', 'd')
-      COLLATE utf8mb4_unicode_ci LIKE ? ESCAPE '!'
-    `);
-
-    params.push(`%${normalizedKeyword}%`);
+  if (minStock !== undefined) {
+    where.push("p.stock >= ?");
+    params.push(minStock);
   }
 
-  // Lọc theo ID danh mục
-  if (categoryId !== undefined) {
-    where.push("p.category_id = ?");
-    params.push(categoryId);
+  if (maxStock !== undefined) {
+    where.push("p.stock <= ?");
+    params.push(maxStock);
   }
 
-  const whereSql = where.length ? `WHERE ${where.join(" AND ")}` : "";
-
-  // Tính vị trí bắt đầu lấy dữ liệu
-  const offset = (page - 1) * limit;
-
-  // Lấy danh sách sản phẩm của trang hiện tại
-  const [items] = await pool.execute(
-    `${SELECT_PRODUCT}
-     ${whereSql}
-     ORDER BY ${ORDER_BY[sort]}
-     LIMIT ? OFFSET ?`,
-    [...params, limit, offset],
-  );
-
-  // Đếm tổng số sản phẩm phù hợp
+  // Đếm tổng sản phẩm thỏa mãn bộ lọc
   const [[{ total }]] = await pool.execute(
     `SELECT COUNT(*) AS total
      FROM products p

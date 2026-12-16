@@ -3,11 +3,8 @@ import cors from "cors";
 import { z } from "zod";
 
 import productRoutes from "./routes/product.routes.js";
-
 import categoryRoutes from "./routes/category.routes.js";
-
 import orderRoutes from "./routes/order.routes.js";
-
 import userRoutes from "./routes/user.routes.js";
 
 import { notFound, errorHandler } from "./middlewares/errorHandler.js";
@@ -17,8 +14,13 @@ z.config(z.locales.vi());
 
 const app = express();
 
-// Middleware dùng chung
-app.use(cors());
+// Chỉ cho phép Frontend có origin phù hợp đọc API
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL || "http://localhost:5173",
+  }),
+);
+
 app.use(express.json());
 
 // Health API
