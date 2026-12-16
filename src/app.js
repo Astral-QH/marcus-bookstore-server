@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import helmet from "helmet";
 import { z } from "zod";
 
 import authRoutes from "./routes/auth.routes.js";
@@ -10,21 +11,38 @@ import userRoutes from "./routes/user.routes.js";
 
 import { notFound, errorHandler } from "./middlewares/errorHandler.js";
 
+// 1. Kiểm tra cấu hình JWT
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+  throw new Error("Thiếu JWT_SECRET trong .env (cần ít nhất 32 ký tự)");
+}
+
 // Thông báo lỗi Zod bằng tiếng Việt
 z.config(z.locales.vi());
 
 const app = express();
 
-// Cấu hình CORS
+// 2. Thiết lập HTTP Header bảo mật
+app.use(helmet());
+
+// 3. Cấu hình CORS
 app.use(
   cors({
     origin: process.env.CLIENT_URL || "http://localhost:5173",
+
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+
+    allowedHeaders: ["Content-Type", "Authorization"],
   }),
 );
 
-app.use(express.json());
+// 4. Giới hạn kích thước JSON Request Body
+app.use(
+  express.json({
+    limit: "100kb",
+  }),
+);
 
-// Health API
+// 5. Health API
 app.get("/api/health", (req, res) => {
   res.json({
     status: "ok",
@@ -32,25 +50,25 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-// API xác thực
+// 6. API xác thực
 app.use("/api/auth", authRoutes);
 
-// API sản phẩm
+// 7. API sản phẩm
 app.use("/api/products", productRoutes);
 
-// API danh mục
+// 8. API danh mục
 app.use("/api/categories", categoryRoutes);
 
-// API người dùng
+// 9. API người dùng
 app.use("/api/users", userRoutes);
 
-// API đơn hàng
+// 10. API đơn hàng
 app.use("/api/orders", orderRoutes);
 
-// Xử lý đường dẫn không tồn tại
+// 11. Xử lý đường dẫn không tồn tại
 app.use(notFound);
 
-// Xử lý lỗi tập trung
+// 12. Xử lý lỗi tập trung
 app.use(errorHandler);
 
 export default app;
