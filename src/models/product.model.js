@@ -36,6 +36,7 @@ const UPDATE_FIELDS = {
 };
 
 // 1. Lấy danh sách sản phẩm
+
 export async function findAll({
   keyword,
   categoryId,
@@ -46,20 +47,58 @@ export async function findAll({
   minStock,
   maxStock,
 } = {}) {
+  const where = [];
+  const params = [];
+
+  // Tìm kiếm theo tên sách
+  if (keyword?.trim()) {
+    where.push("p.name LIKE ?");
+    params.push(`%${keyword.trim()}%`);
+  }
+
+  // Lọc theo danh mục
+  if (categoryId !== undefined) {
+    where.push("p.category_id = ?");
+    params.push(categoryId);
+  }
+
+  // Lọc theo giá tối đa
   if (maxPrice !== undefined) {
     where.push("p.price <= ?");
     params.push(maxPrice);
   }
 
+  // Lọc theo tồn kho tối thiểu
   if (minStock !== undefined) {
     where.push("p.stock >= ?");
     params.push(minStock);
   }
 
+  // Lọc theo tồn kho tối đa
   if (maxStock !== undefined) {
     where.push("p.stock <= ?");
     params.push(maxStock);
   }
+
+  const whereSql = where.length
+    ? `WHERE ${where.join(" AND ")}`
+    : "";
+
+  // Sắp xếp và phân trang
+  const orderBy = Object.hasOwn(ORDER_BY, sort)
+    ? ORDER_BY[sort]
+    : ORDER_BY.newest;
+
+  const offset = (page - 1) * limit;
+
+  // Lấy danh sách sản phẩm
+  const [items] = await pool.execute(
+    `${SELECT_PRODUCT}
+     ${whereSql}
+     ORDER BY ${orderBy}
+     LIMIT ? OFFSET ?`,
+    [...params, limit, offset],
+  );
 
   // Đếm tổng sản phẩm thỏa mãn bộ lọc
   const [[{ total }]] = await pool.execute(
