@@ -69,15 +69,12 @@ export const productStockSchema = z.strictObject({
   stock: stockSchema,
 });
 
-
 // Chuyển tham số giá và tồn kho từ chuỗi sang số
 const unsignedQuerySchema = z
   .string()
   .regex(/^\d+$/)
   .transform(Number)
-  .pipe(
-    z.number().int().min(0).max(MAX_UNSIGNED_INT),
-  );
+  .pipe(z.number().int().min(0).max(MAX_UNSIGNED_INT));
 
 // Schema tìm kiếm, lọc và phân trang
 export const productQuerySchema = z.strictObject({
@@ -85,19 +82,13 @@ export const productQuerySchema = z.strictObject({
 
   categoryId: numericParamSchema.optional(),
 
-  sort: z.enum([
-    "newest",
-    "id_asc",
-    "price_asc",
-    "price_desc",
-    "stock_asc",
-  ]).default("newest"),
+  sort: z
+    .enum(["newest", "id_asc", "price_asc", "price_desc", "stock_asc"])
+    .default("newest"),
 
   page: numericParamSchema.default(1),
 
-  limit: numericParamSchema
-    .pipe(z.number().max(50))
-    .default(12),
+  limit: numericParamSchema.pipe(z.number().max(50)).default(12),
 
   maxPrice: unsignedQuerySchema.optional(),
 
