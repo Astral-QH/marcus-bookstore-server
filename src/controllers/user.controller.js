@@ -12,7 +12,7 @@ export async function getAll(req, res) {
 export async function getById(req, res) {
   const { id } = req.valid.params;
 
-  const user = await User.findById(id);
+  const user = await User.findCustomerById(id);
 
   if (!user) {
     throw new HttpError(404, "Không tìm thấy khách hàng");
