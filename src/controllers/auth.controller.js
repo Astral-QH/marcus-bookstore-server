@@ -105,3 +105,41 @@ export async function login(req, res) {
 export async function me(req, res) {
   res.json(req.user);
 }
+
+// 4. Đổi mật khẩu
+// PUT /api/auth/password
+export async function changePassword(req, res) {
+  const { oldPassword, newPassword } = req.valid.body;
+
+  // Lấy thông tin từ tài khoản đã xác thực
+  const account = await User.findByIdWithPassword(req.user.id);
+
+  if (!account) {
+    throw new HttpError(401, "Tài khoản không còn tồn tại");
+  }
+
+  // Kiểm tra mật khẩu hiện tại
+  const valid = await verifyPassword(oldPassword, account.passwordHash);
+
+  if (!valid) {
+    throw new HttpError(400, "Mật khẩu hiện tại không đúng");
+  }
+
+  // Băm mật khẩu mới bằng bcrypt
+  const newHash = await hashPassword(newPassword);
+
+  // Cập nhật khi mật khẩu cũ chưa bị thay đổi
+  const updated = await User.upgradePasswordHash(
+    account.id,
+    account.passwordHash,
+    newHash,
+  );
+
+  if (!updated) {
+    throw new HttpError(409, "Mật khẩu đã thay đổi. Vui lòng thử lại");
+  }
+
+  res.json({
+    message: "Đổi mật khẩu thành công.",
+  });
+}

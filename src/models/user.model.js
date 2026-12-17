@@ -153,3 +153,18 @@ export async function upgradePasswordHash(id, oldHash, newHash) {
 
   return result.affectedRows > 0;
 }
+
+// 9. Lấy mật khẩu đã băm theo ID
+// Chỉ sử dụng nội bộ trong quá trình xác thực
+export async function findByIdWithPassword(id) {
+  const [rows] = await pool.execute(
+    `SELECT
+       id,
+       password_hash AS passwordHash
+     FROM users
+     WHERE id = ?`,
+    [id],
+  );
+
+  return rows[0];
+}

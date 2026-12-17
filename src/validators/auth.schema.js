@@ -40,3 +40,18 @@ export const loginSchema = z.strictObject({
     .min(1, "Nhập mật khẩu")
     .max(128, "Mật khẩu tối đa 128 ký tự"),
 });
+
+// 3. Schema đổi mật khẩu
+export const changePasswordSchema = z
+  .strictObject({
+    oldPassword: z
+      .string()
+      .min(1, "Nhập mật khẩu hiện tại")
+      .max(128, "Mật khẩu tối đa 128 ký tự"),
+
+    newPassword: passwordSchema,
+  })
+  .refine((data) => data.oldPassword !== data.newPassword, {
+    message: "Mật khẩu mới phải khác mật khẩu hiện tại",
+    path: ["newPassword"],
+  });
